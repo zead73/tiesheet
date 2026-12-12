@@ -19,6 +19,8 @@ type
   TPrintPage = record
     Header, Footer: UnicodeString;
     Lines: array of UnicodeString;
+    Edges: array of Integer;      { where the columns meet, in characters from the left: first is 0 }
+    Cross: array of array of Boolean;   { per line and edge: text runs on across it, so no gridline there }
   end;
 
   TPrintJob = record
@@ -27,6 +29,7 @@ type
     PointSize: Integer;           { 10 or 8; Courier, so a character is 0.6 of that wide }
     CharsPerLine: Integer;        { how wide a page is }
     BodyLines: Integer;           { lines of the sheet on one page }
+    Grid: Boolean;                { draw lines between the cells (PDF and preview, not plain text) }
     Pages: array of TPrintPage;
   end;
 
@@ -85,10 +88,13 @@ begin
 end;
 
 { one row of the sheet, columns cs..ce, as text }
-{ extra: how many characters of the page are free to the right of the last column, for text that runs on }
-function RowLine(sheet: TSheet; r, cs, ce, total, extra: Integer): UnicodeString;
+{ extra: how many characters of the page are free to the right of the last column, for text that runs on.
+  cross gets, for each edge, whether text runs over it. }
+function RowLine(sheet: TSheet; r, cs, ce, total, extra: Integer; const edges: array of Integer;
+  var cross: array of Boolean): UnicodeString;
 var
   buf: UnicodeString;
+  e: Integer;
   c, x, w, cw, avail, k, xx, i: Integer;
   s: UnicodeString;
   v: TValue;
@@ -126,6 +132,8 @@ begin
           if (Length(s) > avail) and (k > ce) then Inc(avail, extra);
           if Length(s) > avail then s := Copy(s, 1, avail);
           for i := 1 to Length(s) do buf[x + i] := s[i];
+          for e := 0 to High(edges) do
+            if (edges[e] > x) and (edges[e] < x + Length(s)) then cross[e] := True;
         end;
       end;
     end;
@@ -187,11 +195,23 @@ begin
       pg := Default(TPrintPage);
       base := r1 + p * job.BodyLines;
       SetLength(pg.Lines, 0);
+      SetLength(pg.Edges, stripEnd[s] - stripStart[s] + 2);
+      pg.Edges[0] := 0;
+      for c := stripStart[s] to stripEnd[s] do
+      begin
+        i := c - stripStart[s] + 1;
+        pg.Edges[i] := pg.Edges[i - 1] + sheet.ColWidth(c);
+        if pg.Edges[i] > job.CharsPerLine then pg.Edges[i] := job.CharsPerLine;
+      end;
+      SetLength(pg.Cross, 0);
       for r := base to base + job.BodyLines - 1 do
       begin
         if r > r2 then Break;
         SetLength(pg.Lines, Length(pg.Lines) + 1);
-        pg.Lines[High(pg.Lines)] := RowLine(sheet, r, stripStart[s], stripEnd[s], sw, extra);
+        SetLength(pg.Cross, Length(pg.Lines));
+        SetLength(pg.Cross[High(pg.Cross)], Length(pg.Edges));
+        pg.Lines[High(pg.Lines)] := RowLine(sheet, r, stripStart[s], stripEnd[s], sw, extra, pg.Edges,
+          pg.Cross[High(pg.Cross)]);
         if Length(pg.Lines[High(pg.Lines)]) > job.CharsPerLine then
           pg.Lines[High(pg.Lines)] := Copy(pg.Lines[High(pg.Lines)], 1, job.CharsPerLine);
       end;
@@ -258,6 +278,51 @@ begin
   Result := Result + ')';
 end;
 
+{ a number for a PDF: a decimal point whatever the locale says, two places }
+function Pt2(hundredths: Integer): string;
+begin
+  Result := IntToStr(hundredths div 100) + '.' + IntToStr((hundredths mod 100) div 10) + IntToStr(hundredths mod 10);
+end;
+
+{ thin grey lines round the cells.  A column starts half a character left of its first letter, so that text
+  does not sit on a line; a row's line box hangs a quarter of the type size below its baseline. }
+function GridOps(const job: TPrintJob; const pg: TPrintPage; pageHeight: Integer): string;
+var
+  i, e, top, bottom, firstTop, x, left, right: Integer;       { all in hundredths of a point }
+
+  function XAt(chars: Integer): Integer;
+  begin
+    Result := MARGIN_PT * 100 + chars * job.PointSize * 60 - job.PointSize * 30;
+  end;
+
+  procedure Stroke(x1, y1, x2, y2: Integer);
+  begin
+    Result := Result + Pt2(x1) + ' ' + Pt2(y1) + ' m ' + Pt2(x2) + ' ' + Pt2(y2) + ' l S' + #10;
+  end;
+
+begin
+  Result := '';
+  if (Length(pg.Lines) = 0) or (Length(pg.Edges) < 2) then Exit;
+  Result := '0.4 w 0.6 G' + #10;
+  { the first row of the sheet is the third line of the page, under the title and a blank }
+  firstTop := (pageHeight - MARGIN_PT - job.PointSize - 2 * LineHeight(job.PointSize)) * 100 + job.PointSize * 75 + 100;
+  left := XAt(pg.Edges[0]);
+  right := XAt(pg.Edges[High(pg.Edges)]);
+  Stroke(left, firstTop, right, firstTop);
+  for i := 0 to High(pg.Lines) do
+  begin
+    top := firstTop - i * LineHeight(job.PointSize) * 100;
+    bottom := top - LineHeight(job.PointSize) * 100;
+    Stroke(left, bottom, right, bottom);
+    for e := 0 to High(pg.Edges) do
+      if not pg.Cross[i][e] then
+      begin
+        x := XAt(pg.Edges[e]);
+        Stroke(x, top, x, bottom);
+      end;
+  end;
+end;
+
 function PdfBytes(const job: TPrintJob): RawByteString;
 var
   out_: string;
@@ -294,7 +359,9 @@ begin
       [pw, ph, contentObj]));
     x0 := MARGIN_PT;
     y := ph - MARGIN_PT - job.PointSize;
-    content := 'BT' + #10 + '/F1 ' + IntToStr(job.PointSize) + ' Tf' + #10 + IntToStr(lh) + ' TL' + #10 +
+    content := '';
+    if job.Grid then content := GridOps(job, job.Pages[p], ph);
+    content := content + 'BT' + #10 + '/F1 ' + IntToStr(job.PointSize) + ' Tf' + #10 + IntToStr(lh) + ' TL' + #10 +
       IntToStr(x0) + ' ' + IntToStr(y) + ' Td' + #10;
     content := content + PdfString(job.Pages[p].Header) + ' Tj T*' + #10 + 'T*' + #10;
     for i := 0 to High(job.Pages[p].Lines) do

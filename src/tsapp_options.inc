@@ -1,10 +1,11 @@
 { tsapp_options.inc - the screen options on F9: colours, font size and paper (included by tsapp.pas) }
 
 const
-  OptCount = 10;
+  OptCount = 13;
   OptNames: array[0..OptCount - 1] of string = (
     'Text colour', 'Background colour', 'Border colour', 'Formula results', 'Error values',
-    'Row numbers and column letters', 'Selected cells', 'Font size', 'Paper for printing', 'Back to the defaults');
+    'Row numbers and column letters', 'Selected cells', 'Font size', 'Paper for printing', 'Gridlines on screen',
+    'Gridline colour', 'Gridlines on paper', 'Back to the defaults');
 
 { the next palette colour in a direction, skipping the colours it must not match }
 function NextColor(cur, dir, avoid1, avoid2: Integer): Integer;
@@ -30,12 +31,15 @@ begin
     4: swatch := Cfg.ColError;
     5: swatch := Cfg.ColHeader;
     6: swatch := Cfg.ColSelect;
+    10: swatch := Cfg.ColGrid;
   end;
   if swatch >= 0 then Result := PaletteNames[swatch]
   else case i of
     7: Result := IntToStr(Cfg.FontSize) + ' px';
     8: if Cfg.Paper = 0 then Result := 'Letter' else Result := 'A4';
-    9: Result := 'Enter to restore';
+    9: if Cfg.ScreenGrid then Result := 'On' else Result := 'Off';
+    11: if Cfg.PrintGrid then Result := 'On' else Result := 'Off';
+    12: Result := 'Enter to restore';
   end;
 end;
 
@@ -95,6 +99,9 @@ begin
         Cfg.FontSize := Gfx.FontPx;
       end;
     8: Cfg.Paper := 1 - Cfg.Paper;
+    9: Cfg.ScreenGrid := not Cfg.ScreenGrid;
+    10: Cfg.ColGrid := NextColor(Cfg.ColGrid, dir, Cfg.ColBack, -1);
+    11: Cfg.PrintGrid := not Cfg.PrintGrid;
   end;
 end;
 
@@ -127,7 +134,7 @@ begin
         SDLK_LEFT: OptAdjust(-1);
         SDLK_RIGHT: OptAdjust(1);
         SDLK_RETURN, SDLK_KP_ENTER:
-          if OptSel = 9 then
+          if OptSel = OptCount - 1 then
           begin
             { the defaults, but the window and the last folder stay as they are }
             keepDir := Cfg.LastDir;

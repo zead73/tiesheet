@@ -34,6 +34,28 @@ begin
     CheckEq(string(job.Pages[0].Lines[1]), 'A long description that runs on', 'long text runs on into empty cells');
     CheckEq(string(job.Pages[0].Lines[2]), 'A long description that x', 'until it meets a cell that is not empty');
     CheckEq(string(job.Pages[0].Lines[3]), 'Total' + StringOfChar(' ', 14) + '1200', 'a formula shows its result');
+    { gridlines: where the columns meet, and where text runs over a meeting place }
+    CheckInt(Length(job.Pages[0].Edges), 4, 'three columns have four edges');
+    Check((job.Pages[0].Edges[0] = 0) and (job.Pages[0].Edges[1] = 12) and (job.Pages[0].Edges[3] = 36), 'twelve characters apart');
+    Check(not (job.Pages[0].Cross[0][1] or job.Pages[0].Cross[0][2]), 'short entries cross nothing');
+    Check(job.Pages[0].Cross[1][1] and job.Pages[0].Cross[1][2] and not job.Pages[0].Cross[1][3], 'long text crosses two edges');
+    Check(job.Pages[0].Cross[2][1] and not job.Pages[0].Cross[2][2], 'and stops crossing at a filled cell');
+    Check(not job.Grid, 'no gridlines unless asked');
+    Check(Pos(' l S', string(PdfBytes(job))) = 0, 'so the PDF has no lines');
+    job.Grid := True;
+    pdf := string(PdfBytes(job));
+    Check(Pos('0.4 w 0.6 G', pdf) > 0, 'with gridlines the PDF draws thin grey lines');
+    { five across (top and one under each of four rows), and 4 edges on each row less the three crossed }
+    i := 0;
+    p := Pos(' l S', pdf);
+    while p > 0 do
+    begin
+      Inc(i);
+      Delete(pdf, p, 4);
+      p := Pos(' l S', pdf);
+    end;
+    CheckInt(i, 5 + 16 - 3, 'the right number of line strokes');
+    Check(Pos('|', string(JobToText(job))) = 0, 'plain text output never has lines');
     { A4 is a little narrower and taller }
     BuildPrint(sh, 0, 0, 2, lr, 'x', psA4, job);
     CheckInt(job.CharsPerLine, 81, 'an A4 page holds 81');

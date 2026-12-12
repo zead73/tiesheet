@@ -27,6 +27,8 @@ type
     ColError: Integer;
     ColHeader: Integer;          { the row numbers and column letters }
     ColSelect: Integer;          { the background of selected cells }
+    ColGrid: Integer;            { gridlines on the screen }
+    ScreenGrid, PrintGrid: Boolean;   { gridlines on the screen; in the preview and PDF }
     FontSize: Integer;
     FontFamily: string;          { file prefix, e.g. LiberationMono }
     FontDir: string;             { empty = look in the usual places }
@@ -54,6 +56,9 @@ begin
   s.ColError := 10;
   s.ColHeader := 14;
   s.ColSelect := 4;
+  s.ColGrid := 14;
+  s.ScreenGrid := False;
+  s.PrintGrid := False;
   s.FontSize := 20;
   s.FontFamily := 'LiberationMono';
   s.FontDir := '';
@@ -104,6 +109,9 @@ begin
     s.ColError := Clamp(ini.ReadInteger('colors', 'error', s.ColError), 0, 15);
     s.ColHeader := Clamp(ini.ReadInteger('colors', 'header', s.ColHeader), 0, 15);
     s.ColSelect := Clamp(ini.ReadInteger('colors', 'selection', s.ColSelect), 0, 15);
+    s.ColGrid := Clamp(ini.ReadInteger('colors', 'grid', s.ColGrid), 0, 15);
+    s.ScreenGrid := ini.ReadBool('display', 'grid', s.ScreenGrid);
+    s.PrintGrid := ini.ReadBool('output', 'grid', s.PrintGrid);
     s.FontSize := Clamp(ini.ReadInteger('display', 'fontsize', s.FontSize), 8, 72);
     s.FontFamily := ini.ReadString('display', 'fontfamily', s.FontFamily);
     s.FontDir := ini.ReadString('display', 'fontdir', s.FontDir);
@@ -130,6 +138,9 @@ begin
     ini.WriteInteger('colors', 'error', s.ColError);
     ini.WriteInteger('colors', 'header', s.ColHeader);
     ini.WriteInteger('colors', 'selection', s.ColSelect);
+    ini.WriteInteger('colors', 'grid', s.ColGrid);
+    ini.WriteBool('display', 'grid', s.ScreenGrid);
+    ini.WriteBool('output', 'grid', s.PrintGrid);
     ini.WriteInteger('display', 'fontsize', s.FontSize);
     ini.WriteString('display', 'fontfamily', s.FontFamily);
     ini.WriteString('display', 'fontdir', s.FontDir);

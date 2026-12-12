@@ -1,0 +1,46 @@
+size 900 420
+text Item
+key tab
+text Amount
+key return
+key left
+text A long description that runs on
+key return
+text Rent
+key tab
+text 1200
+key return
+key left
+text Total
+key tab
+text =SUM(B2:B3)
+key return
+key f9
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key right
+key down
+key down
+key right
+key escape
+shot build/test-out/grid_screen.bmp
+key ctrl+v
+shot build/test-out/grid_preview.bmp
+text g
+shot build/test-out/grid_preview_off.bmp
+text g
+key escape
+pickdir build/test-out
+key ctrl+o
+text p
+text grid.pdf
+key return
+dumpconfig build/test-out/grid.txt
+quit

@@ -270,6 +270,7 @@ begin
       Write(f, 'text=', Cfg.ColText, ' back=', Cfg.ColBack, ' border=', Cfg.ColBorder, ' formula=', Cfg.ColFormula, #10);
       Write(f, 'error=', Cfg.ColError, ' header=', Cfg.ColHeader, ' select=', Cfg.ColSelect, #10);
       Write(f, 'font=', Cfg.FontSize, ' paper=', Cfg.Paper, #10);
+      Write(f, 'screengrid=', Ord(Cfg.ScreenGrid), ' gridcolour=', Cfg.ColGrid, ' papergrid=', Ord(Cfg.PrintGrid), #10);
       CloseFile(f);
     end
     else if cmd = 'pickdir' then

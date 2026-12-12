@@ -43,9 +43,9 @@ The essentials:
 | Ctrl+Z, Ctrl+Shift+Z | Undo / redo |
 | Ctrl++, Ctrl+- | Insert / delete rows (after Ctrl+Space: columns); formulas follow |
 | F3, F4, F5 | Column width, number format, sort |
-| F9 | Screen options: colours, font size, paper |
+| F9 | Screen options: colours, font size, paper, gridlines |
 | Ctrl+L, Ctrl+S | Open (file picker), save |
-| Ctrl+V, Ctrl+O | Print preview, output as PDF or text |
+| Ctrl+V, Ctrl+O | Print preview (G: gridlines), output as PDF or text |
 
 ### What typing means
 

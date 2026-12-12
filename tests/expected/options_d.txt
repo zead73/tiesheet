@@ -1,0 +1,4 @@
+text=0 back=15 border=14 formula=3
+error=10 header=14 select=4
+font=22 paper=1
+screengrid=1 gridcolour=0 papergrid=1

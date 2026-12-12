@@ -181,6 +181,7 @@ var
   pc1, pr1, pc2, pr2: Integer;
   fg, head, textC, backC: LongWord;
   num: string;
+  spillEnd, rightX: Integer;      { how far text has run on; where the last column drawn ends }
 begin
   head := RGBOf(Cfg.ColHeader);
   textC := RGBOf(Cfg.ColText);
@@ -207,6 +208,8 @@ begin
     end;
     x := gw;
     c := LeftCol;
+    spillEnd := 0;
+    rightX := gw;
     while (x < Gfx.Cols) and (c <= MAX_COL) do
     begin
       w := Sheet.ColWidth(c);
@@ -244,11 +247,17 @@ begin
           if Length(s) > avail then s := Copy(s, 1, avail);
           if x + Length(s) > Gfx.Cols then s := Copy(s, 1, Gfx.Cols - x);
           Gfx.PutText(x, y, s, fg, st);
+          spillEnd := x + Length(s);
         end;
       end;
       Inc(x, w);
       Inc(c);
+      { a gridline on the cell's right edge, unless text runs on across it }
+      if Cfg.ScreenGrid and (spillEnd <= x) then Gfx.BoxPx(Gfx.CellX(x) - 1, Gfx.CellY(y), 1, Gfx.CellH, RGBOf(Cfg.ColGrid));
+      rightX := x;
     end;
+    if Cfg.ScreenGrid and (rightX > gw) then
+      Gfx.BoxPx(Gfx.CellX(gw), Gfx.CellY(y + 1) - 1, Gfx.CellX(rightX) - Gfx.CellX(gw), 1, RGBOf(Cfg.ColGrid));
   end;
 end;
 

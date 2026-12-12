@@ -167,11 +167,11 @@ begin
   t.Add('F3|Column width');
   t.Add('Ctrl++ / Ctrl+-|Insert / delete the selected rows (after Ctrl+Space: the selected columns); formulas follow, and what pointed at a deleted row shows #REF!');
   t.Add('F5|Sort a block of rows by one column: you are asked which column, which way, and whether the first row is a heading.  One cell selected: the block around it');
-  t.Add('F9|Screen options: the colours (text, background, border, formula results, errors, headers, selection), font size and the paper for printing.  Up/Down choose, Left/Right change; Esc closes and keeps them');
+  t.Add('F9|Screen options: the colours (text, background, border, formula results, errors, headers, selection), font size, the paper for printing, and gridlines on the screen (with their colour) and on paper.  Up/Down choose, Left/Right change; Esc closes and keeps them');
   t.Add('F4|Format the selected cells: general, number, currency, percent, date.  With Ctrl+Space first, the whole column gets the format, also for numbers typed later');
   t.Add('');
   t.Add('#Printing');
-  t.Add('Ctrl+V|Print preview of the selected cells, or of the whole sheet.  PgUp/PgDn change the page, arrows scroll, P switches between Letter and A4, Esc closes');
+  t.Add('Ctrl+V|Print preview of the selected cells, or of the whole sheet.  PgUp/PgDn change the page, arrows scroll, P switches between Letter and A4, G turns gridlines on and off (for the preview and the PDF, not text files), Esc closes');
   t.Add('Ctrl+O|Output: a PDF or a text file.  The type is chosen to fit the width: portrait, landscape, smaller type; a very wide sheet is printed in strips of columns');
   t.Add('');
   t.Add('#Files');

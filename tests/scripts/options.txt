@@ -32,8 +32,30 @@ key down
 key right
 key escape
 dumpconfig build/test-out/options_a.txt
+# gridlines: on screen, the next colour, and on paper
+key f9
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key down
+key right
+key down
+key right
+key down
+key right
+key escape
+shot build/test-out/options_grid.bmp
+dumpconfig build/test-out/options_d.txt
 # the same screen options again: the defaults come back with Enter on the last line
 key f9
+key down
+key down
+key down
 key down
 key down
 key down

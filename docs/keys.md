@@ -49,7 +49,7 @@ letters mean Ctrl+Shift. Press **F1** in the program for this list.
 | Ctrl++ / Ctrl+- | Insert / delete the selected rows (after Ctrl+Space: the selected columns); formulas follow, and what pointed at a deleted row or column shows `#REF!` |
 | F5 | Sort a block of rows by one column (asks which column, which way, and whether the first row is a heading); with one cell selected, the block around it |
 | F3 | Column width |
-| F9 | Screen options: colours (text, background, border, formula results, errors, headers, selection), font size, paper for printing. Up/Down choose, Left/Right change, Esc closes; the choices are saved |
+| F9 | Screen options: colours (text, background, border, formula results, errors, headers, selection), font size, paper for printing, gridlines on screen (and their colour) and on paper. Up/Down choose, Left/Right change, Esc closes; the choices are saved |
 | F4 | Format the selection: general, number, currency, percent, date (after Ctrl+Space, the whole column, also for numbers typed later) |
 | Ctrl+L | Open a file (`.tsh` or `.csv`) with the picker |
 | Ctrl+S / Ctrl+Shift+S | Save / save under another name (the picker again; a name that exists asks before it is replaced) |
@@ -60,7 +60,7 @@ letters mean Ctrl+Shift. Press **F1** in the program for this list.
 
 | Keys | Action |
 |------|--------|
-| Ctrl+V | Print preview of the selected cells, or of the whole sheet (PgUp/PgDn page, arrows scroll, P switches Letter / A4, Esc closes) |
+| Ctrl+V | Print preview of the selected cells, or of the whole sheet (PgUp/PgDn page, arrows scroll, P switches Letter / A4, G gridlines on paper, Esc closes) |
 | Ctrl+O | Output: a PDF or a text file |
 
 ## The file picker
