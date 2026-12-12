@@ -1,0 +1,84 @@
+tiesheet 1
+width A 36
+width B 12
+width C 13
+width D 12
+width E 11
+colformat B currency 2 1
+colformat D currency 2 1
+---
+Monthly budget
+"Amount is what you receive or pay each time. ""Times a year"" is how often: 52 weekly, 26 every 2 weeks, 24 twice a month, 12 monthly, 6 every 2 months, 4 every 3 months, 2 twice a year, 1 yearly."
+
+INCOME (after taxes),Amount,Times a year,Per month
+Employment income,,,"=IF(OR(B5="""",C5=""""),"""",ROUND(B5*C5/12,2))"
+"Spousal support, child support",,,"=IF(OR(B6="""",C6=""""),"""",ROUND(B6*C6/12,2))"
+Retirement income,,,"=IF(OR(B7="""",C7=""""),"""",ROUND(B7*C7/12,2))"
+Social assistance,,,"=IF(OR(B8="""",C8=""""),"""",ROUND(B8*C8/12,2))"
+Other (details),,,"=IF(OR(B9="""",C9=""""),"""",ROUND(B9*C9/12,2))"
+Total income,,,=SUM(D5:D9)
+
+EXPENSES,Amount,Times a year,Per month,Set aside?
+Housing
+"Rent, mortgage",,,"=IF(OR(B14="""",C14=""""),"""",ROUND(B14*C14/12,2))","=IF(AND(C14>0,C14<12),""Yes"","""")"
+"Property taxes, condo fees",,,"=IF(OR(B15="""",C15=""""),"""",ROUND(B15*C15/12,2))","=IF(AND(C15>0,C15<12),""Yes"","""")"
+"House, tenant insurance",,,"=IF(OR(B16="""",C16=""""),"""",ROUND(B16*C16/12,2))","=IF(AND(C16>0,C16<12),""Yes"","""")"
+"Repairs, furniture, appliances",,,"=IF(OR(B17="""",C17=""""),"""",ROUND(B17*C17/12,2))","=IF(AND(C17>0,C17<12),""Yes"","""")"
+"Utilities (power, gas, water)",,,"=IF(OR(B18="""",C18=""""),"""",ROUND(B18*C18/12,2))","=IF(AND(C18>0,C18<12),""Yes"","""")"
+"Phone, internet, TV",,,"=IF(OR(B19="""",C19=""""),"""",ROUND(B19*C19/12,2))","=IF(AND(C19>0,C19<12),""Yes"","""")"
+Other (details),,,"=IF(OR(B20="""",C20=""""),"""",ROUND(B20*C20/12,2))","=IF(AND(C20>0,C20<12),""Yes"","""")"
+Food
+Food from stores,,,"=IF(OR(B22="""",C22=""""),"""",ROUND(B22*C22/12,2))","=IF(AND(C22>0,C22<12),""Yes"","""")"
+Food from restaurants,,,"=IF(OR(B23="""",C23=""""),"""",ROUND(B23*C23/12,2))","=IF(AND(C23>0,C23<12),""Yes"","""")"
+Transportation
+Vehicle loan or lease,,,"=IF(OR(B25="""",C25=""""),"""",ROUND(B25*C25/12,2))","=IF(AND(C25>0,C25<12),""Yes"","""")"
+Vehicle insurance,,,"=IF(OR(B26="""",C26=""""),"""",ROUND(B26*C26/12,2))","=IF(AND(C26>0,C26<12),""Yes"","""")"
+Fuel,,,"=IF(OR(B27="""",C27=""""),"""",ROUND(B27*C27/12,2))","=IF(AND(C27>0,C27<12),""Yes"","""")"
+"Maintenance, repairs, plates",,,"=IF(OR(B28="""",C28=""""),"""",ROUND(B28*C28/12,2))","=IF(AND(C28>0,C28<12),""Yes"","""")"
+Parking,,,"=IF(OR(B29="""",C29=""""),"""",ROUND(B29*C29/12,2))","=IF(AND(C29>0,C29<12),""Yes"","""")"
+"Public transport, taxi",,,"=IF(OR(B30="""",C30=""""),"""",ROUND(B30*C30/12,2))","=IF(AND(C30>0,C30<12),""Yes"","""")"
+Other (details),,,"=IF(OR(B31="""",C31=""""),"""",ROUND(B31*C31/12,2))","=IF(AND(C31>0,C31<12),""Yes"","""")"
+Family
+Childcare,,,"=IF(OR(B33="""",C33=""""),"""",ROUND(B33*C33/12,2))","=IF(AND(C33>0,C33<12),""Yes"","""")"
+"Spousal support, child support",,,"=IF(OR(B34="""",C34=""""),"""",ROUND(B34*C34/12,2))","=IF(AND(C34>0,C34<12),""Yes"","""")"
+Children's allowance,,,"=IF(OR(B35="""",C35=""""),"""",ROUND(B35*C35/12,2))","=IF(AND(C35>0,C35<12),""Yes"","""")"
+Other (details),,,"=IF(OR(B36="""",C36=""""),"""",ROUND(B36*C36/12,2))","=IF(AND(C36>0,C36<12),""Yes"","""")"
+Lifestyle
+"Entertainment, sports",,,"=IF(OR(B38="""",C38=""""),"""",ROUND(B38*C38/12,2))","=IF(AND(C38>0,C38<12),""Yes"","""")"
+Recreation,,,"=IF(OR(B39="""",C39=""""),"""",ROUND(B39*C39/12,2))","=IF(AND(C39>0,C39<12),""Yes"","""")"
+"Tobacco, alcohol, gambling",,,"=IF(OR(B40="""",C40=""""),"""",ROUND(B40*C40/12,2))","=IF(AND(C40>0,C40<12),""Yes"","""")"
+Vacation,,,"=IF(OR(B41="""",C41=""""),"""",ROUND(B41*C41/12,2))","=IF(AND(C41>0,C41<12),""Yes"","""")"
+Other (details),,,"=IF(OR(B42="""",C42=""""),"""",ROUND(B42*C42/12,2))","=IF(AND(C42>0,C42<12),""Yes"","""")"
+Personal care
+Clothing,,,"=IF(OR(B44="""",C44=""""),"""",ROUND(B44*C44/12,2))","=IF(AND(C44>0,C44<12),""Yes"","""")"
+"Laundry, dry cleaning",,,"=IF(OR(B45="""",C45=""""),"""",ROUND(B45*C45/12,2))","=IF(AND(C45>0,C45<12),""Yes"","""")"
+"Haircuts, cosmetics, toiletries",,,"=IF(OR(B46="""",C46=""""),"""",ROUND(B46*C46/12,2))","=IF(AND(C46>0,C46<12),""Yes"","""")"
+Other (details),,,"=IF(OR(B47="""",C47=""""),"""",ROUND(B47*C47/12,2))","=IF(AND(C47>0,C47<12),""Yes"","""")"
+Health
+"Medical, dental",,,"=IF(OR(B49="""",C49=""""),"""",ROUND(B49*C49/12,2))","=IF(AND(C49>0,C49<12),""Yes"","""")"
+"Insurance (life, medical, etc.)",,,"=IF(OR(B50="""",C50=""""),"""",ROUND(B50*C50/12,2))","=IF(AND(C50>0,C50<12),""Yes"","""")"
+Other (details),,,"=IF(OR(B51="""",C51=""""),"""",ROUND(B51*C51/12,2))","=IF(AND(C51>0,C51<12),""Yes"","""")"
+Miscellaneous
+Debt payments,,,"=IF(OR(B53="""",C53=""""),"""",ROUND(B53*C53/12,2))","=IF(AND(C53>0,C53<12),""Yes"","""")"
+Student loan,,,"=IF(OR(B54="""",C54=""""),"""",ROUND(B54*C54/12,2))","=IF(AND(C54>0,C54<12),""Yes"","""")"
+Education and training,,,"=IF(OR(B55="""",C55=""""),"""",ROUND(B55*C55/12,2))","=IF(AND(C55>0,C55<12),""Yes"","""")"
+"Fees (bank, legal, etc.)",,,"=IF(OR(B56="""",C56=""""),"""",ROUND(B56*C56/12,2))","=IF(AND(C56>0,C56<12),""Yes"","""")"
+"Gifts, donations",,,"=IF(OR(B57="""",C57=""""),"""",ROUND(B57*C57/12,2))","=IF(AND(C57>0,C57<12),""Yes"","""")"
+Pets,,,"=IF(OR(B58="""",C58=""""),"""",ROUND(B58*C58/12,2))","=IF(AND(C58>0,C58<12),""Yes"","""")"
+Other (details),,,"=IF(OR(B59="""",C59=""""),"""",ROUND(B59*C59/12,2))","=IF(AND(C59>0,C59<12),""Yes"","""")"
+Total expenses,,,=SUM(D13:D59)
+"""Yes"" in Set aside? = not paid every month: put that amount aside each month"
+
+SAVINGS,Amount,Times a year,Per month
+Emergency fund,,,"=IF(OR(B64="""",C64=""""),"""",ROUND(B64*C64/12,2))"
+Financial goals,,,"=IF(OR(B65="""",C65=""""),"""",ROUND(B65*C65/12,2))"
+Retirement,,,"=IF(OR(B66="""",C66=""""),"""",ROUND(B66*C66/12,2))"
+Other (details),,,"=IF(OR(B67="""",C67=""""),"""",ROUND(B67*C67/12,2))"
+Total savings,,,=SUM(D64:D67)
+
+BALANCING YOUR BUDGET,,,Per month
+Total income,,,=D10
+Total savings,,,=D68
+Total expenses,,,=D60
+Difference (income - savings - expenses),,,=D10-D68-D60
+,"=IF(D74>0,""Money left over each month: spend it or save it."",IF(D74=0,""Balanced: every dollar has a job."",""Over budget: spending and saving more than comes in.""))"
