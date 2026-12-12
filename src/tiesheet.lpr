@@ -16,7 +16,7 @@ uses
   Math, SysUtils, Classes, tsconfig, tssdl, tssheet, tscsv, tsfile, tsapp;
 
 const
-  Version = '0.1.2';
+  Version = '0.1.3';
 
 {$IFDEF WINDOWS}
 function AttachConsole(pid: LongWord): LongBool; stdcall; external 'kernel32.dll' name 'AttachConsole';
