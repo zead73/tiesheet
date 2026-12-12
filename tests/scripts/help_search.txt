@@ -1,0 +1,24 @@
+size 900 600
+text before
+key return
+key f1
+text tab
+shot build/test-out/help_tab.bmp
+key backspace
+key backspace
+key backspace
+text zzzz
+shot build/test-out/help_none.bmp
+key escape
+shot build/test-out/help_cleared.bmp
+text sort
+text  column
+key pagedown
+key end
+shot build/test-out/help_two.bmp
+key escape
+key escape
+text  and after
+key return
+dump build/test-out/help_search.txt
+quit

@@ -14,7 +14,7 @@ unit tsapp;
 interface
 
 uses
-  SysUtils, Classes, tssdl, tsconfig, tsgfx, tsdec, tsvalue, tsformula, tssheet, tscsv, tsfile, tsdate, tsprint, tsdirs;
+  SysUtils, Classes, tssdl, tsconfig, tsgfx, tsdec, tsvalue, tsformula, tssheet, tscsv, tsfile, tsdate, tsprint, tsdirs, tshelp;
 
 const
   SYM_CTRLTAP = $7FFF0001;      { a Control key pressed and released on its own }
@@ -99,6 +99,7 @@ type
     PromptYN, PromptFresh: Boolean;
     HelpText, HelpLines: TStringList;
     HelpTop, HelpWrapW: Integer;
+    HelpFilter: UnicodeString;    { what has been typed on the help screen }
     PrintJob: TPrintJob;
     { the file picker }
     PkMode: TPickMode;

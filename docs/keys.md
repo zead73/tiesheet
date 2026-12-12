@@ -54,7 +54,7 @@ letters mean Ctrl+Shift. Press **F1** in the program for this list.
 | Ctrl+L | Open a file (`.tsh` or `.csv`) with the picker |
 | Ctrl+S / Ctrl+Shift+S | Save / save under another name (the picker again; a name that exists asks before it is replaced) |
 | Ctrl+Shift+X | Quit |
-| F1 | Help |
+| F1 | Help: type to search it; Backspace edits the search, Esc clears it, then closes |
 
 ## Printing
 

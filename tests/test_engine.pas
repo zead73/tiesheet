@@ -9,7 +9,7 @@ program test_engine;
 uses
   {$IFDEF USECW}cwstring,{$ENDIF}
   {$IFDEF WINDOWS}Windows,{$ENDIF}
-  SysUtils, Classes, tsdec, tsvalue, tsdate, tsformula, tssheet, tscsv, tsfile, tsprint, tsdirs;
+  SysUtils, Classes, tsdec, tsvalue, tsdate, tsformula, tssheet, tscsv, tsfile, tsprint, tsdirs, tshelp;
 
 var
   Fails, Passes: Integer;
@@ -171,6 +171,41 @@ end;
 {$I tests_print.inc}
 {$I tests_dirs.inc}
 
+procedure TestHelpFilter;
+var
+  src, dst: TStringList;
+
+  function Run(const q: string): string;
+  var
+    i: Integer;
+  begin
+    FilterHelp(src, dst, q);
+    Result := '';
+    for i := 0 to dst.Count - 1 do Result := Result + dst[i] + ';';
+  end;
+
+begin
+  src := TStringList.Create;
+  dst := TStringList.Create;
+  src.Add('#Copying and undo');
+  src.Add('Ctrl+Z|Undo');
+  src.Add('Ctrl+D|Fill down');
+  src.Add('');
+  src.Add('#Files');
+  src.Add('Ctrl+S|Save the file');
+  src.Add('A paragraph about backups.');
+  CheckEq(Run('undo'), '#Copying and undo;Ctrl+Z|Undo;Ctrl+D|Fill down;', 'help filter: a heading keeps its section');
+  CheckEq(Run('FILL'), '#Copying and undo;Ctrl+D|Fill down;', 'help filter ignores case');
+  CheckEq(Run('ctrl+s'), '#Files;Ctrl+S|Save the file;', 'help filter matches the key');
+  CheckEq(Run('ctrl'), '#Copying and undo;Ctrl+Z|Undo;Ctrl+D|Fill down;;#Files;Ctrl+S|Save the file;',
+    'help filter: two sections with a gap');
+  CheckEq(Run('files  backups'), '#Files;A paragraph about backups.;', 'help filter: every word must match');
+  CheckEq(Run('fill save'), '', 'help filter: words in different entries do not match');
+  CheckEq(Run('zzzz'), '', 'help filter: nothing');
+  src.Free;
+  dst.Free;
+end;
+
 begin
   {$IFDEF WINDOWS}
   SetMultiByteConversionCodePage(CP_UTF8);
@@ -184,6 +219,7 @@ begin
   TestEntries;
   TestUsDates;
   TestPayments;
+  TestHelpFilter;
   TestFormatting;
   TestRecalc;
   TestShifting;

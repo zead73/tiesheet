@@ -28,7 +28,7 @@ headless under wine, on Windows. Not yet tried on a real Windows machine.
 
 ## Using it
 
-Press **F1** in the program for the key list; the same table is in [docs/keys.md](docs/keys.md).
+Press **F1** in the program for the key list (type there to search it); the same table is in [docs/keys.md](docs/keys.md).
 The essentials:
 
 | Keys | Action |
@@ -100,7 +100,7 @@ loaded at run time, so nothing is linked against them).
 ## Tests
 
 ```
-tests/run-tests.sh [win]      # the engine: decimals, formulas, recalculation, files, printing (1149 checks)
+tests/run-tests.sh [win]      # the engine: decimals, formulas, recalculation, files, printing (over 1100 checks)
 tests/run-gui-tests.sh [win]  # the real program driven by scripted keystrokes, headless
 ```
 

@@ -26,6 +26,7 @@ procedure TApp.WrapHelp(width: Integer);
 var
   i, p, keyW, descCol, avail: Integer;
   s, key, rest: string;
+  src: TStringList;
 begin
   HelpLines.Clear;
   HelpWrapW := width;
@@ -38,9 +39,17 @@ begin
   if keyW > HelpKeyMax then keyW := HelpKeyMax;
   descCol := 2 + keyW + 2;
   avail := width - descCol;
-  for i := 0 to HelpText.Count - 1 do
+  { the key column is sized from the whole help, so it does not jump about while a search is typed }
+  src := TStringList.Create;
+  if HelpFilter = '' then src.Assign(HelpText)
+  else
   begin
-    s := HelpText[i];
+    FilterHelp(HelpText, src, UTF8Encode(HelpFilter));
+    if src.Count = 0 then src.Add('Nothing in the help mentions that.  Backspace edits the search, Esc clears it.');
+  end;
+  for i := 0 to src.Count - 1 do
+  begin
+    s := src[i];
     p := Pos('|', s);
     if s = '' then
       HelpLines.Add('T')
@@ -67,6 +76,7 @@ begin
       while rest <> '' do HelpLines.Add('T  ' + HelpBreak(rest, width - 2));
     end;
   end;
+  src.Free;
 end;
 
 procedure TApp.DrawHelp;
@@ -84,7 +94,13 @@ begin
   headC := RGBOf(7);
   Gfx.FillCells(0, 0, Gfx.Cols, 1, textC);
   Gfx.PutText(0, 0, ' TieSheet help', backC, ST_BOLD);
-  Gfx.PutText(1, 1, 'Arrows/PgUp/PgDn scroll   Esc closes', dimC);
+  if HelpFilter = '' then
+    Gfx.PutText(1, 1, 'Type to search   Arrows/PgUp/PgDn scroll   Esc closes', dimC)
+  else
+  begin
+    Gfx.PutText(1, 1, 'Search: ' + HelpFilter + '_', headC, ST_BOLD);
+    Gfx.PutText(12 + Length(HelpFilter), 1, 'Backspace edits   Esc clears', dimC);
+  end;
   rows := Gfx.Rows - 4;
   for i := 0 to rows - 1 do
   begin
@@ -104,7 +120,9 @@ begin
       Gfx.PutText(1, 3 + i, UTF8Decode(Copy(s, 2, MaxInt)), textC);
     end;
   end;
-  Gfx.PutText(1, Gfx.Rows - 1, UnicodeString(Format('%d%%', [(HelpTop + rows) * 100 div (HelpLines.Count + 1)])), dimC);
+  k := (HelpTop + rows) * 100 div (HelpLines.Count + 1);
+  if k > 100 then k := 100;
+  Gfx.PutText(1, Gfx.Rows - 1, UnicodeString(Format('%d%%', [k])), dimC);
 end;
 
 procedure BuildHelp(t: TStringList);
@@ -190,9 +208,17 @@ procedure TApp.DoHelp;
 var
   ev: TKeyEv;
   rows: Integer;
+
+  procedure Refilter;
+  begin
+    HelpWrapW := -1;
+    HelpTop := 0;
+  end;
+
 begin
   if HelpText.Count = 0 then BuildHelp(HelpText);
-  HelpTop := 0;
+  HelpFilter := '';
+  Refilter;
   FullScreen := @DrawHelp;
   try
     while WaitKey(ev) do
@@ -200,16 +226,42 @@ begin
       rows := Gfx.Rows - 4;
       if (HelpLines.Count = 0) or (HelpWrapW <> Gfx.Cols - 2) then WrapHelp(Gfx.Cols - 2);
       if ev.Kind = ekWheel then HelpTop := HelpTop - ev.Wheel * 3
+      else if ev.Kind = ekText then
+      begin
+        { typing narrows the help to what mentions it }
+        if (Length(HelpFilter) < 40) and ((HelpFilter <> '') or (Trim(ev.Text) <> '')) then
+        begin
+          HelpFilter := HelpFilter + ev.Text;
+          Refilter;
+        end;
+      end
       else if ev.Kind = ekKey then
         case ev.Sym of
-          SDLK_ESCAPE, SDLK_F1: Break;
+          SDLK_ESCAPE:
+            if HelpFilter = '' then Break
+            else
+            begin
+              HelpFilter := '';
+              Refilter;
+            end;
+          SDLK_F1: Break;
+          SDLK_BACKSPACE:
+            if HelpFilter <> '' then
+            begin
+              { a character outside the BMP is two halves: take both }
+              if (Length(HelpFilter) > 1) and (HelpFilter[Length(HelpFilter)] >= #$DC00) and
+                 (HelpFilter[Length(HelpFilter)] <= #$DFFF) then Delete(HelpFilter, Length(HelpFilter) - 1, 2)
+              else Delete(HelpFilter, Length(HelpFilter), 1);
+              Refilter;
+            end;
           SDLK_UP: Dec(HelpTop);
           SDLK_DOWN: Inc(HelpTop);
           SDLK_PAGEUP: Dec(HelpTop, rows - 1);
-          SDLK_PAGEDOWN, SDLK_SPACE: Inc(HelpTop, rows - 1);
+          SDLK_PAGEDOWN: Inc(HelpTop, rows - 1);
           SDLK_HOME: HelpTop := 0;
           SDLK_END: HelpTop := HelpLines.Count;
         end;
+      if HelpWrapW <> Gfx.Cols - 2 then WrapHelp(Gfx.Cols - 2);
       if HelpTop > HelpLines.Count - rows then HelpTop := HelpLines.Count - rows;
       if HelpTop < 0 then HelpTop := 0;
     end;
